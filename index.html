@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Experiência Exclusiva | Teaser</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #1a001a 0%, #0d0013 100%);
+            color: #fff;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            overflow-x: hidden;
+            padding: 1rem;
+        }
+
+        .container {
+            max-width: 1200px;
+            width: 100%;
+            text-align: center;
+            padding: 1rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            flex: 1;
+        }
+
+        .header {
+            margin-bottom: 2rem;
+            opacity: 0;
+            animation: fadeIn 1.5s ease forwards;
+            width: 100%;
+        }
+
+        .title {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(1.8rem, 5vw, 2.5rem);
+            font-weight: 700;
+            margin-bottom: 1rem;
+            color: #ffd700;
+            text-shadow: 0 0 10px rgba(255, 215, 0, 0.3);
+            line-height: 1.3;
+            padding: 0 1rem;
+        }
+
+        .subtitle {
+            font-size: clamp(1rem, 3vw, 1.3rem);
+            color: #e6e6e6;
+            margin-bottom: 2rem;
+            font-weight: 300;
+            opacity: 0;
+            animation: fadeIn 1.5s ease 0.3s forwards;
+        }
+
+        /* CONTAINER DO VÍDEO QUADRADO */
+        .video-square-container {
+            position: relative;
+            width: 100%;
+            max-width: 500px; /* Tamanho máximo do quadrado */
+            margin: 0 auto 2rem;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.6);
+            opacity: 0;
+            animation: fadeIn 1.5s ease 0.5s forwards;
+            background: #000;
+            aspect-ratio: 1/1; /* FORMA QUADRADA */
+        }
+
+        /* VÍDEO DENTRO DO QUADRADO */
+        .video-square {
+            width: 100%;
+            height: 100%;
+            display: block;
+            border-radius: 20px;
+            object-fit: cover; /* Preenche o quadrado mantendo proporção */
+        }
+
+        .video-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(139, 0, 0, 0.2), rgba(0, 0, 0, 0.4));
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            opacity: 1;
+            transition: opacity 0.3s ease;
+            border-radius: 20px;
+            cursor: pointer;
+            padding: 2rem;
+        }
+
+        .video-overlay.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        /* ELEMENTOS DE INCENTIVO AO PLAY */
+        .play-encouragement {
+            text-align: center;
+            margin-bottom: 2rem;
+            z-index: 3;
+        }
+
+        .play-text {
+            font-size: clamp(1.1rem, 3vw, 1.4rem);
+            color: #ffd700;
+            margin-bottom: 1rem;
+            text-shadow: 0 0 10px rgba(255, 215, 0, 0.3);
+            font-weight: 600;
+            animation: textPulse 2s infinite;
+        }
+
+        .play-hint {
+            font-size: clamp(0.9rem, 2.5vw, 1.1rem);
+            color: #fff;
+            margin-bottom: 1.5rem;
+            opacity: 0.8;
+        }
+
+        .play-icon-container {
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .play-icon {
+            width: clamp(70px, 15vw, 90px);
+            height: clamp(70px, 15vw, 90px);
+            background: rgba(255, 215, 0, 0.9);
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            z-index: 2;
+            box-shadow: 0 0 30px rgba(255, 215, 0, 0.5);
+            animation: playPulse 2s infinite;
+            position: relative;
+        }
+
+        .play-icon:hover {
+            background: rgba(255, 215, 0, 1);
+            transform: scale(1.15);
+            box-shadow: 0 0 40px rgba(255, 215, 0, 0.7);
+        }
+
+        .play-icon::after {
+            content: "";
+            width: 0;
+            height: 0;
+            border-left: clamp(15px, 3vw, 22px) solid #8b0000;
+            border-top: clamp(10px, 2vw, 14px) solid transparent;
+            border-bottom: clamp(10px, 2vw, 14px) solid transparent;
+            margin-left: 5px;
+            transition: all 0.3s ease;
+        }
+
+        .play-icon:hover::after {
+            border-left-color: #ff0000;
+        }
+
+        /* Anéis pulsantes ao redor do play */
+        .pulse-ring {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: clamp(90px, 18vw, 110px);
+            height: clamp(90px, 18vw, 110px);
+            border: 2px solid rgba(255, 215, 0, 0.6);
+            border-radius: 50%;
+            animation: ringPulse 2s infinite;
+            z-index: 1;
+        }
+
+        .pulse-ring:nth-child(2) {
+            animation-delay: 0.5s;
+            width: clamp(110px, 22vw, 130px);
+            height: clamp(110px, 22vw, 130px);
+        }
+
+        .pulse-ring:nth-child(3) {
+            animation-delay: 1s;
+            width: clamp(130px, 26vw, 150px);
+            height: clamp(130px, 26vw, 150px);
+        }
+
+        .timer {
+            position: absolute;
+            bottom: 15px;
+            right: 15px;
+            background: rgba(0, 0, 0, 0.7);
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            color: #ffd700;
+            z-index: 5;
+        }
+
+        /* POPUP AO FINAL DO VÍDEO */
+        .video-popup {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.95);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.5s ease;
+            border-radius: 20px;
+            z-index: 10;
+            padding: 1.5rem;
+        }
+
+        .video-popup.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .popup-content {
+            background: linear-gradient(135deg, #2a0a2a 0%, #1a001a 100%);
+            padding: clamp(1.5rem, 4vw, 2.5rem);
+            border-radius: 20px;
+            text-align: center;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8);
+            border: 2px solid rgba(255, 215, 0, 0.3);
+            width: 100%;
+            max-width: 350px;
+            position: relative;
+            animation: popupAppear 0.6s ease-out;
+        }
+
+        .close-popup {
+            position: absolute;
+            top: 12px;
+            right: 15px;
+            background: none;
+            border: none;
+            color: #ffd700;
+            font-size: clamp(1.5rem, 4vw, 2rem);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 35px;
+            height: 35px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border-radius: 50%;
+            z-index: 11;
+        }
+
+        .close-popup:hover {
+            background: rgba(255, 215, 0, 0.2);
+            transform: scale(1.1);
+        }
+
+        .popup-title {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(1.3rem, 4vw, 1.8rem);
+            color: #ffd700;
+            margin-bottom: 1rem;
+            text-shadow: 0 0 10px rgba(255, 215, 0, 0.3);
+            line-height: 1.3;
+        }
+
+        .popup-text {
+            margin-bottom: 1.5rem;
+            color: #e6e6e6;
+            font-size: clamp(0.9rem, 3vw, 1.1rem);
+            line-height: 1.4;
+        }
+
+        .popup-button {
+            display: inline-block;
+            background: linear-gradient(45deg, #8b0000, #b22222);
+            color: white;
+            font-size: clamp(1.1rem, 3vw, 1.4rem);
+            font-weight: 600;
+            padding: clamp(12px, 3vw, 18px) clamp(25px, 6vw, 40px);
+            border-radius: 50px;
+            text-decoration: none;
+            box-shadow: 0 8px 25px rgba(139, 0, 0, 0.5);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            border: none;
+            cursor: pointer;
+            margin-top: 1rem;
+            width: 100%;
+            max-width: 280px;
+        }
+
+        .popup-button:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 30px rgba(139, 0, 0, 0.7);
+            background: linear-gradient(45deg, #b22222, #8b0000);
+        }
+
+        .popup-price {
+            display: block;
+            font-size: clamp(1.5rem, 4vw, 2rem);
+            font-weight: 800;
+            color: #ffd700;
+            text-shadow: 0 0 15px rgba(255, 215, 0, 0.7);
+            margin-top: 10px;
+            background: rgba(0, 0, 0, 0.3);
+            padding: clamp(6px, 2vw, 8px) clamp(15px, 4vw, 20px);
+            border-radius: 30px;
+            border: 1px solid rgba(255, 215, 0, 0.3);
+        }
+
+        .footer {
+            margin-top: auto;
+            font-size: 0.9rem;
+            color: #888;
+            opacity: 0;
+            animation: fadeIn 1.5s ease 1.5s forwards;
+            padding: 1rem;
+            text-align: center;
+            width: 100%;
+        }
+
+        .guarantee {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            margin-top: 1rem;
+            color: #aaa;
+            font-size: clamp(0.8rem, 2.5vw, 1rem);
+        }
+
+        /* ANIMAÇÕES */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes pulse {
+            0% {
+                box-shadow: 0 0 0 0 rgba(139, 0, 0, 0.7);
+            }
+            70% {
+                box-shadow: 0 0 0 15px rgba(139, 0, 0, 0);
+            }
+            100% {
+                box-shadow: 0 0 0 0 rgba(139, 0, 0, 0);
+            }
+        }
+
+        @keyframes playPulse {
+            0% {
+                box-shadow: 0 0 0 0 rgba(255, 215, 0, 0.7);
+                transform: scale(1);
+            }
+            50% {
+                box-shadow: 0 0 0 20px rgba(255, 215, 0, 0.3);
+                transform: scale(1.05);
+            }
+            100% {
+                box-shadow: 0 0 0 0 rgba(255, 215, 0, 0);
+                transform: scale(1);
+            }
+        }
+
+        @keyframes ringPulse {
+            0% {
+                opacity: 1;
+                transform: translate(-50%, -50%) scale(1);
+            }
+            100% {
+                opacity: 0;
+                transform: translate(-50%, -50%) scale(1.3);
+            }
+        }
+
+        @keyframes textPulse {
+            0%, 100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+            50% {
+                opacity: 0.8;
+                transform: scale(1.05);
+            }
+        }
+
+        @keyframes popupAppear {
+            0% {
+                opacity: 0;
+                transform: scale(0.8) translateY(20px);
+            }
+            100% {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+
+        /* RESPONSIVIDADE PARA O QUADRADO */
+        @media (max-width: 768px) {
+            .video-square-container {
+                max-width: 400px;
+            }
+            
+            .video-overlay {
+                padding: 1.5rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .video-square-container {
+                max-width: 320px;
+                border-radius: 15px;
+            }
+            
+            .video-square {
+                border-radius: 15px;
+            }
+            
+            .video-overlay {
+                padding: 1rem;
+                border-radius: 15px;
+            }
+            
+            .video-popup {
+                border-radius: 15px;
+                padding: 1rem;
+            }
+            
+            .play-text {
+                font-size: 1rem;
+                margin-bottom: 0.8rem;
+            }
+            
+            .play-hint {
+                font-size: 0.8rem;
+                margin-bottom: 1.2rem;
+            }
+            
+            .play-icon {
+                width: 60px;
+                height: 60px;
+            }
+            
+            .pulse-ring {
+                width: 80px;
+                height: 80px;
+            }
+            
+            .pulse-ring:nth-child(2) {
+                width: 100px;
+                height: 100px;
+            }
+            
+            .pulse-ring:nth-child(3) {
+                width: 120px;
+                height: 120px;
+            }
+        }
+
+        @media (max-width: 360px) {
+            .video-square-container {
+                max-width: 280px;
+            }
+        }
+
+        @media (max-height: 700px) {
+            .container {
+                padding: 0.5rem;
+            }
+            
+            .header {
+                margin-bottom: 1rem;
+            }
+            
+            .title {
+                font-size: 1.5rem;
+                margin-bottom: 0.5rem;
+            }
+            
+            .subtitle {
+                font-size: 1rem;
+                margin-bottom: 1rem;
+            }
+            
+            .video-square-container {
+                margin-bottom: 1rem;
+                max-width: 350px;
+            }
+        }
+
+        @media (max-height: 500px) and (orientation: landscape) {
+            .video-square-container {
+                max-width: 300px;
+            }
+            
+            .header {
+                margin-bottom: 0.5rem;
+            }
+            
+            .title {
+                font-size: 1.3rem;
+            }
+            
+            .subtitle {
+                font-size: 0.9rem;
+                margin-bottom: 0.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1 class="title">💋 Bem vindo meu amor...</h1>
+            <p class="subtitle">Descubra o que te espera...</p>
+        </header>
+        
+        <div class="video-square-container">
+            <!-- VÍDEO QUADRADO -->
+            <video id="teaserVideo" class="video-square" poster="previa.mp4" preload="metadata">
+                <!-- Substitua a URL pelo seu próprio vídeo -->
+                <source src="previa.mp4" type="video/mp4">
+                Seu navegador não suporta a reprodução de vídeos.
+            </video>
+            
+            <div class="video-overlay" id="videoOverlay">
+                <div class="play-encouragement">
+                    <div class="play-text">🎬 Clique para uma experiência única</div>
+                    <div class="play-hint">Toque no play para começar</div>
+                </div>
+                
+                <div class="play-icon-container">
+                    <div class="pulse-ring"></div>
+                    <div class="pulse-ring"></div>
+                    <div class="pulse-ring"></div>
+                    <div class="play-icon" id="playButton"></div>
+                </div>
+            </div>
+            
+            <!-- POPUP QUE APARECE AO FINAL DO VÍDEO -->
+            <div class="video-popup" id="videoPopup">
+                <div class="popup-content">
+                    <button class="close-popup" id="closePopup">×</button>
+                    <h3 class="popup-title">Gostou do que viu? 😉</h3>
+                    <p class="popup-text">Descubra o final desta experiência única...</p>
+                    <a href="https://go.pepperpay.com.br/brzgj" class="popup-button pulse">
+                        👉 Assistir conteúdo completo
+                        <span class="popup-price">R$ 9,90</span>
+                    </a>
+                    <div class="guarantee">
+                        <span>✅ Acesso imediato</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="timer" id="videoTimer">0:00</div>
+        </div>
+        
+        <footer class="footer">
+            <p>© Conteúdo para maiores de 18 anos.</p>
+        </footer>
+    </div>
+
+    <script>
+        // Elementos do vídeo
+        const video = document.getElementById('teaserVideo');
+        const playButton = document.getElementById('playButton');
+        const videoOverlay = document.getElementById('videoOverlay');
+        const videoTimer = document.getElementById('videoTimer');
+        const videoPopup = document.getElementById('videoPopup');
+        const closePopup = document.getElementById('closePopup');
+
+        // Controle de reprodução do vídeo
+        videoOverlay.addEventListener('click', function() {
+            video.play();
+            videoOverlay.classList.add('hidden');
+        });
+
+        playButton.addEventListener('click', function(e) {
+            e.stopPropagation();
+            video.play();
+            videoOverlay.classList.add('hidden');
+        });
+
+        // Atualizar timer do vídeo
+        video.addEventListener('timeupdate', function() {
+            const minutes = Math.floor(video.currentTime / 60);
+            const seconds = Math.floor(video.currentTime % 60);
+            videoTimer.textContent = `${minutes}:${seconds < 10 ? '0' : ''}${seconds}`;
+        });
+
+        // Mostrar popup quando o vídeo terminar
+        video.addEventListener('ended', function() {
+            videoPopup.classList.add('active');
+            videoOverlay.classList.remove('hidden');
+            videoTimer.textContent = "0:00";
+        });
+
+        // Fechar popup
+        closePopup.addEventListener('click', function() {
+            videoPopup.classList.remove('active');
+        });
+
+        // Fechar popup ao clicar fora do conteúdo
+        videoPopup.addEventListener('click', function(e) {
+            if (e.target === videoPopup) {
+                videoPopup.classList.remove('active');
+            }
+        });
+
+        // Pausar vídeo e mostrar overlay quando clicar no vídeo
+        video.addEventListener('click', function() {
+            if (!video.paused) {
+                video.pause();
+                videoOverlay.classList.remove('hidden');
+            }
+        });
+
+        // Efeito de digitação para o título
+        document.addEventListener('DOMContentLoaded', function() {
+            const title = document.querySelector('.title');
+            const subtitle = document.querySelector('.subtitle');
+            const originalTitle = title.innerHTML;
+            const originalSubtitle = subtitle.innerHTML;
+            
+            title.innerHTML = '';
+            subtitle.innerHTML = '';
+            
+            let i = 0;
+            const typeWriterTitle = () => {
+                if (i < originalTitle.length) {
+                    title.innerHTML += originalTitle.charAt(i);
+                    i++;
+                    setTimeout(typeWriterTitle, 50);
+                } else {
+                    setTimeout(() => {
+                        let j = 0;
+                        const typeWriterSubtitle = () => {
+                            if (j < originalSubtitle.length) {
+                                subtitle.innerHTML += originalSubtitle.charAt(j);
+                                j++;
+                                setTimeout(typeWriterSubtitle, 30);
+                            }
+                        };
+                        typeWriterSubtitle();
+                    }, 500);
+                }
+            };
+            
+            setTimeout(typeWriterTitle, 1000);
+        });
+
+        // Prevenir zoom em inputs no iOS
+        document.addEventListener('touchstart', function() {}, {passive: true});
+
+        // Ajustar tamanho do quadrado baseado na viewport
+        function adjustSquareSize() {
+            const square = document.querySelector('.video-square-container');
+            const viewportWidth = window.innerWidth;
+            const viewportHeight = window.innerHeight;
+            
+            // Limita o tamanho máximo baseado na viewport
+            const maxSize = Math.min(viewportWidth * 0.9, viewportHeight * 0.6, 500);
+            square.style.maxWidth = maxSize + 'px';
+        }
+
+        window.addEventListener('load', adjustSquareSize);
+        window.addEventListener('resize', adjustSquareSize);
+        window.addEventListener('orientationchange', adjustSquareSize);
+    </script>
+</body>
+</html>
